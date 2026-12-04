@@ -520,14 +520,14 @@ export default function Home() {
           note: `貸方は「普通預金 ¥${total.toLocaleString()}」。デビットカードで直接支払い → 銀行明細と金額が一致するはず。` }
       : form.expenseKind === "cash"
         ? { title: "現金支出", credit: "現金", partnerLabel: "取引先", partnerValue: form.vendor, partnerHint: "支払先",
-            note: `貸方は「現金 ¥${total.toLocaleString()}」。店のレジ・小口から出ているので、誰かに返す必要はありません。／ 📥保存済みタブの「freeeに登録」ボタンなら自動で書き込めます。` }
+            note: `貸方は「現金 ¥${total.toLocaleString()}」。店のレジ・小口から出ているので、誰かに返す必要はありません。／ 「保存済み領収書」のページの「freeeに登録」ボタンなら自動で書き込めます。` }
         : { title: "立替", credit: "役員借入金", partnerLabel: "取引先", partnerValue: form.payer, partnerHint: "立替えた人",
-            note: `貸方は「役員借入金 ¥${total.toLocaleString()}（取引先＝${form.payer}）」。／ 📥保存済みタブの「freeeに登録」ボタンなら自動で書き込めます。` };
+            note: `貸方は「役員借入金 ¥${total.toLocaleString()}（取引先＝${form.payer}）」。／ 「保存済み領収書」のページの「freeeに登録」ボタンなら自動で書き込めます。` };
 
   return (
     <div className="wrap">
       <header>
-        <h1>☕ flat. 経費管理</h1>
+        <h1>🧾 領収書</h1>
         <p>領収書を撮ってアップ → AIが日付・金額・科目・用途を自動判定（立替・会社カード支出に対応）</p>
       </header>
 
@@ -959,7 +959,7 @@ export default function Home() {
               ) : editingId ? (
                 "この内容で上書き保存"
               ) : (
-                "この内容で登録（保存＋freee貼付用を表示）"
+                "保存する（freeeへの登録はまだ）"
               )}
             </button>
             <button className="ghost" onClick={reset}>

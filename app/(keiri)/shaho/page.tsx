@@ -36,7 +36,7 @@ export default function Shaho() {
   );
 
   return (
-    <div>
+    <div className="wrap">
       <header>
         <h1>🏥 社会保険</h1>
         <p>健康保険・厚生年金・子ども子育て拠出金。前月分を毎月末までに納める（会社負担と本人負担の合計）</p>

@@ -174,6 +174,9 @@ export default function TablePage() {
   const submittingRef = useRef(false);
   const [sending, setSending] = useState(false);
   const [err, setErr] = useState("");
+  /** まだ送っていない注文が消える操作の前に聞く（2026-12-04。昼夜の切替や「戻る」で、確認なしで消えていた） */
+  const okToDiscard = () =>
+    cart.length === 0 || window.confirm(`まだ送っていない注文が${cart.length}品あります。消してよいですか？`);
   const [msg, setMsg] = useState("");
   const [hotIcePending, setHotIcePending] = useState<MenuItem | null>(null);
   // カウンター注文の最初の1品で「店内かテイクアウトか」を聞く。
@@ -279,6 +282,19 @@ export default function TablePage() {
       }
     } catch {}
   }, []);
+
+  // 仕込み在庫の±。失敗しても何も出ず、記録されたと思い込んでいた（2026-12-04）
+  const [stockErr, setStockErr] = useState("");
+  const changeStock = async (name: string, delta: number) => {
+    setStockErr("");
+    try {
+      const res = await fetch("/api/stock", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ name, delta }) });
+      if (!res.ok) throw new Error();
+    } catch {
+      setStockErr(`${name} の在庫を変えられませんでした。通信を確かめて、もう一度押してください`);
+    }
+    loadStock();
+  };
 
   useEffect(() => {
     loadOrders();
@@ -830,13 +846,13 @@ export default function TablePage() {
 
       {/* 昼/夜 切替 */}
       <div className="sub-tabs" style={{ marginBottom: 12 }}>
-        <button className={`sub-tab ${mode === "day" && !party ? "active" : ""}`} onClick={() => { setMode("day"); setParty(false); setTakeout(false); setOrderType("店内"); setSelected(null); setCart([]); setDiscount(0); setPayMode(false); setPaypayView(false); setPayResult(null); }}>
+        <button className={`sub-tab ${mode === "day" && !party ? "active" : ""}`} onClick={() => { if (!okToDiscard()) return; setMode("day"); setParty(false); setTakeout(false); setOrderType("店内"); setSelected(null); setCart([]); setDiscount(0); setPayMode(false); setPaypayView(false); setPayResult(null); }}>
           ☀️ 昼（カウンター）
         </button>
-        <button className={`sub-tab ${mode === "night" && !party ? "active" : ""}`} onClick={() => { setMode("night"); setParty(false); setCart([]); setDiscount(0); setPayMode(false); setPaypayView(false); setPayResult(null); }}>
+        <button className={`sub-tab ${mode === "night" && !party ? "active" : ""}`} onClick={() => { if (!okToDiscard()) return; setMode("night"); setParty(false); setCart([]); setDiscount(0); setPayMode(false); setPaypayView(false); setPayResult(null); }}>
           🌙 夜（テーブル）
         </button>
-        <button className={`sub-tab ${party ? "active" : ""}`} onClick={() => { setMode("day"); setParty(true); setTakeout(false); setOrderType("パーティ受付"); setSelected(null); setCart([]); setDiscount(0); setPayMode(false); setPaypayView(false); setPayResult(null); }}>
+        <button className={`sub-tab ${party ? "active" : ""}`} onClick={() => { if (!okToDiscard()) return; setMode("day"); setParty(true); setTakeout(false); setOrderType("パーティ受付"); setSelected(null); setCart([]); setDiscount(0); setPayMode(false); setPaypayView(false); setPayResult(null); }}>
           🎆 パーティ
         </button>
       </div>
@@ -847,6 +863,7 @@ export default function TablePage() {
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 8 }}>
           <span style={{ fontWeight: 700, fontSize: 14 }}>🥪 仕込み在庫</span>
         </div>
+        {stockErr && <div className="err" style={{ marginBottom: 8 }}>{stockErr}</div>}
         {[...STOCK_MANAGED].map((name) => {
           const count = stock[name] ?? 0;
           return (
@@ -854,13 +871,13 @@ export default function TablePage() {
               <span style={{ fontWeight: 600, fontSize: 14 }}>{name}</span>
               <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
                 <button
-                  onClick={async () => { await fetch("/api/stock", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ name, delta: -1 }) }); loadStock(); }}
-                  style={{ width: 32, height: 32, borderRadius: 8, border: "1px solid var(--line)", background: "#fff", fontSize: 18, fontWeight: 700, color: "#c0392b", cursor: "pointer" }}
+                  onClick={() => changeStock(name, -1)}
+                  style={{ width: 44, height: 44, borderRadius: 8, border: "1px solid var(--line)", background: "#fff", fontSize: 20, fontWeight: 700, color: "#c0392b", cursor: "pointer" }}
                 >−</button>
                 <span style={{ fontSize: 22, fontWeight: 800, minWidth: 36, textAlign: "center", color: count === 0 ? "#c0392b" : "var(--ink)" }}>{count}</span>
                 <button
-                  onClick={async () => { await fetch("/api/stock", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ name, delta: 1 }) }); loadStock(); }}
-                  style={{ width: 32, height: 32, borderRadius: 8, border: "1px solid var(--line)", background: "#fff", fontSize: 18, fontWeight: 700, color: "var(--ok)", cursor: "pointer" }}
+                  onClick={() => changeStock(name, 1)}
+                  style={{ width: 44, height: 44, borderRadius: 8, border: "1px solid var(--line)", background: "#fff", fontSize: 20, fontWeight: 700, color: "var(--ok)", cursor: "pointer" }}
                 >+</button>
               </div>
             </div>
@@ -874,7 +891,7 @@ export default function TablePage() {
         <>
           {takeout && (
             <button
-              onClick={() => { setTakeout(false); setFloor("1F"); setOrderType("店内"); setCart([]); setDiscount(0); setPayMode(false); setPaypayView(false); setPayResult(null); }}
+              onClick={() => { if (!okToDiscard()) return; setTakeout(false); setFloor("1F"); setOrderType("店内"); setCart([]); setDiscount(0); setPayMode(false); setPaypayView(false); setPayResult(null); }}
               style={{
                 width: "100%", padding: "10px 0", marginBottom: 10, borderRadius: 10,
                 border: "1px solid var(--line)", background: "#fff", fontSize: 14,
@@ -1155,6 +1172,7 @@ export default function TablePage() {
             <button
               key={f}
               onClick={() => {
+                if (f === "counter" && !okToDiscard()) return;
                 setFloor(f);
                 if (f === "counter") { setSelected(null); setCart([]); setDiscount(0); setPayMode(false); setPaypayView(false); setPayResult(null); }
               }}
@@ -1182,7 +1200,7 @@ export default function TablePage() {
             {(["店内", "テイクアウト"] as const).map((t) => (
               <button
                 key={t}
-                onClick={() => { setTakeout(true); setOrderType(t); setSelected(null); setCart([]); setDiscount(0); setPayMode(false); setPaypayView(false); setPayResult(null); }}
+                onClick={() => { if (!okToDiscard()) return; setTakeout(true); setOrderType(t); setSelected(null); setCart([]); setDiscount(0); setPayMode(false); setPaypayView(false); setPayResult(null); }}
                 style={{
                   flex: 1, padding: "22px 0", borderRadius: 12,
                   border: "1px solid var(--line)", background: "var(--card)", color: "var(--ink)",
@@ -1361,7 +1379,8 @@ export default function TablePage() {
                     } catch (e: any) { setErr(e.message); }
                   }}
                   style={{
-                    fontSize: 11, padding: "4px 10px", borderRadius: 6,
+                    // 確認は出るが、「会計を確認する」と並ぶので押し間違えにくい大きさと間をとる
+                    fontSize: 13, padding: "8px 12px", minHeight: 36, marginLeft: 12, borderRadius: 6,
                     border: "1px solid #e0b4b4", background: "#fde8e8", color: "#c0392b",
                     cursor: "pointer", fontWeight: 600,
                   }}
@@ -1984,7 +2003,7 @@ export default function TablePage() {
           {/* 閉じるボタン */}
           <button
             className="ghost"
-            onClick={() => { setSelected(null); setCart([]); setErr(""); setMsg(""); }}
+            onClick={() => { if (!okToDiscard()) return; setSelected(null); setCart([]); setErr(""); setMsg(""); }}
             style={{ width: "100%", textAlign: "center", marginBottom: 24 }}
           >
             テーブル選択に戻る

@@ -39,7 +39,7 @@ export type KeiriMonthlyResponse = {
   rowAuto?: Record<string, boolean>;
   /** 取引の計上が別の月の行 → その月（札を付け替えると、その月の数字が動く） */
   rowOtherMonth?: Record<string, string>;
-  /** 会計で見る: 全体の足し引きと、店舗だけ・イベントの中身 */
+  /** 損益（P/L）: 全体の足し引きと、店舗だけ・イベントの中身 */
   plScope?: {
     estimatesTotal: number;
     advanceTotal: number;

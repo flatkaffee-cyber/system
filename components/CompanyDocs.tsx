@@ -151,7 +151,7 @@ export default function CompanyDocs({ title, lead, kinds, placeholder = "定款�
       )}
 
       <style jsx>{`
-        main { max-width: 820px; margin: 0 auto; padding: 16px 14px 60px; }
+        main { max-width: 820px; margin: 0 auto; padding: 16px 16px 96px; }
         h1 { font-size: 20px; margin: 12px 0 4px; }
         h2 { font-size: 14px; margin: 22px 0 0; color: #5b6b7b; letter-spacing: .04em; }
         .lead { color: #666; font-size: 13px; margin: 0 0 14px; max-width: 58ch; line-height: 1.7; }

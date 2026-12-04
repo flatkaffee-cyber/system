@@ -413,7 +413,7 @@ export default function Monthly() {
       )}
 
       <style jsx>{`
-        main { max-width: 860px; margin: 0 auto; padding: 16px 14px 60px; }
+        main { max-width: 860px; margin: 0 auto; padding: 16px 16px 96px; }
         h1 { font-size: 20px; margin: 12px 0 4px; }
         .lead { color: #666; font-size: 13px; margin: 0 0 14px; line-height: 1.7; }
         .bar { display: flex; gap: 8px; align-items: center; margin-bottom: 14px; flex-wrap: wrap; }

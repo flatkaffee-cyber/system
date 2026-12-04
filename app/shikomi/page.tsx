@@ -90,16 +90,23 @@ export default function ShikomiPage() {
     load();
   }, [load]);
 
+  // 押したあとの保存の失敗。画面の上だけに出すと気づけないので、画面の下に浮かせて出す（2026-12-04）
+  const [saveErr, setSaveErr] = useState("");
+
   const record = async (taskId: string, type: "made" | "out", qty?: number, date?: string) => {
     setBusy(`${taskId}:${type}`);
     try {
-      await fetch("/api/shikomi", {
+      setSaveErr("");
+      const res = await fetch("/api/shikomi", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ taskId, type, ...(qty !== undefined ? { qty } : {}), ...(date ? { date } : {}) }),
       });
+      if (!res.ok) throw new Error();
       setGuide(null);
       await load();
+    } catch {
+      setSaveErr("記録できませんでした。通信を確かめて、もう一度押してください");
     } finally {
       setBusy("");
     }
@@ -108,8 +115,12 @@ export default function ShikomiPage() {
   const undo = async (taskId: string, date: string, type: "made" | "out") => {
     setBusy(`${taskId}:${type}`);
     try {
-      await fetch(`/api/shikomi?taskId=${taskId}&date=${date}&type=${type}`, { method: "DELETE" });
+      setSaveErr("");
+      const res = await fetch(`/api/shikomi?taskId=${taskId}&date=${date}&type=${type}`, { method: "DELETE" });
+      if (!res.ok) throw new Error();
       await load();
+    } catch {
+      setSaveErr("取り消せませんでした。通信を確かめて、もう一度押してください");
     } finally {
       setBusy("");
     }
@@ -129,6 +140,15 @@ export default function ShikomiPage() {
       <Nav />
 
       {err && <p className="err">{err}</p>}
+      {saveErr && (
+        <div
+          role="alert"
+          onClick={() => setSaveErr("")}
+          style={{ position: "fixed", left: 16, right: 16, bottom: "calc(16px + env(safe-area-inset-bottom, 0px))", zIndex: 50, padding: "14px 16px", borderRadius: 12, background: "#8a1c1c", color: "#fff", fontWeight: 700, fontSize: 15, boxShadow: "0 4px 16px rgba(0,0,0,.25)" }}
+        >
+          {saveErr}（タップで閉じる）
+        </div>
+      )}
 
       {d && (
         <div className="card total-card">

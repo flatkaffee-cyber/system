@@ -27,7 +27,8 @@ body {
 .wrap {
   max-width: 560px;
   margin: 0 auto;
-  padding: 24px 16px 64px;
+  /* 下は右下のチャットのボタン（高さ約70px）に最後の行が隠れないだけ空ける */
+  padding: 24px 16px 96px;
 }
 
 header h1 {

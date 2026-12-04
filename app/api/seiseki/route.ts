@@ -37,7 +37,9 @@ export async function GET(req: NextRequest) {
       { cache: "no-store", headers: passAuth(req) },
     );
     // イベントの日も実際の売上なので含める（withEvents=1）
-    const a = await res.json();
+    // 取れなかったときに売上0円・大赤字が本物のように出ていたので、画面に知らせる（2026-12-04）
+    const squareOk = res.ok;
+    const a = await res.json().catch(() => null);
     // Tシャツやステッカーが混ざるとカフェの実力が見えないので分けて出す
     const catOverrides = await getOverrides().catch(() => ({}));
     const split = splitByCategory(a?.products ?? [], catOverrides);
@@ -118,6 +120,7 @@ export async function GET(req: NextRequest) {
     return NextResponse.json({
       month,
       today,
+      squareOk,
       loan,
       cashLeft: profit - loan.principal,
       split,
