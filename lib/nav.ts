@@ -53,6 +53,8 @@ export const NAV_GROUPS: NavGroup[] = [
     { href: "/buppan", label: "物販登録" },
   ]),
   one("suji", "数字", [
+    // 手元のお金があと何か月もつか。損益だけでは借入の元金や立替の返済が見えないため（2026-12-04）
+    { href: "/okane", label: "お金の見通し" },
     { href: "/seiseki", label: "今月の成績" },
     // freee の損益計算書。経理の月次の中にあり、数字のメニューから行けなかった（2026-12-04「P/Lはどこ？」）
     { href: "/keiri?view=pl", label: "損益（P/L）" },
