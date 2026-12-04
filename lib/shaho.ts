@@ -44,3 +44,7 @@ export const NOTICES: ShahoNotice[] = [
 ];
 
 export const totalOf = (n: ShahoNotice) => n.health + n.pension + n.child;
+
+/** 期限（today より前）を過ぎて、まだ納めていない告知書。月次の画面の上に出す */
+export const overdueNotices = (today: string, list: ShahoNotice[] = NOTICES) =>
+  list.filter((n) => !n.paidOn && n.due < today).sort((a, b) => a.month.localeCompare(b.month));

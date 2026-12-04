@@ -5,7 +5,7 @@ import { signedYen, yen } from "./format";
 
 type PlScope = NonNullable<KeiriMonthlyResponse["plScope"]>;
 
-// 「会計で見る」の店舗だけ・イベント。月次レポートと同じ数え方（見込みの費用を含む）。
+// 「損益（P/L）」の店舗だけ・イベント。月次レポートと同じ数え方（見込みの費用を含む）。
 export default function ScopePl({ scope, plScope }: { scope: "store" | "event"; plScope: PlScope }) {
   if (scope === "event") {
     const total = plScope.event.reduce((s, x) => s + x.amount, 0);

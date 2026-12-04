@@ -23,6 +23,7 @@ type Task = {
   hotsandCount?: boolean;
   waffleMorning?: boolean;
   orderList?: boolean;
+  link?: { href: string; label: string };
   pendingOrder?: boolean;
   choices?: [string, string];
   answer?: string | null;
@@ -758,6 +759,20 @@ export default function OpeningPage() {
                 }}
               >
                 📦 ストック確認を開く
+              </Link>
+            </div>
+          )}
+          {t.link && (
+            <div onClick={(e) => e.stopPropagation()}>
+              <Link
+                href={t.link.href}
+                style={{
+                  display: "inline-block", marginTop: 7, fontSize: 13, fontWeight: 700,
+                  padding: "8px 14px", borderRadius: 8, textDecoration: "none",
+                  background: "var(--accent)", color: "#fff",
+                }}
+              >
+                {t.link.label} →
               </Link>
             </div>
           )}

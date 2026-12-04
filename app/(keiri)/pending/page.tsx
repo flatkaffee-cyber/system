@@ -45,12 +45,19 @@ export default function PendingPage() {
   const [editCategory, setEditCategory] = useState<Record<string, string>>({});
   const [saving, setSaving] = useState<string | null>(null);
 
+  // 読み込みの失敗を「何もない」と取り違えないように持っておく（2026-12-04）
+  const [loadError, setLoadError] = useState("");
+
   const load = useCallback(async () => {
+    setLoadError("");
     try {
       const res = await fetch("/api/pending-expenses");
       const data = await res.json();
+      if (!res.ok) throw new Error(data.error || `読み込みに失敗しました（${res.status}）`);
       setItems(data.items || []);
-    } catch { /* */ } finally {
+    } catch (e) {
+      setLoadError(e instanceof Error ? e.message : "読み込みに失敗しました");
+    } finally {
       setLoading(false);
     }
   }, []);
@@ -150,6 +157,10 @@ export default function PendingPage() {
 
       {loading ? (
         <p style={{ textAlign: "center", color: "var(--muted)" }}>読み込み中...</p>
+      ) : loadError ? (
+        <p className="err" style={{ marginTop: 16 }}>
+          読み込めませんでした。処理待ちが無いという意味ではありません（{loadError}）
+        </p>
       ) : filtered.length === 0 ? (
         <p style={{ textAlign: "center", color: "var(--muted)", marginTop: 32 }}>
           {filterStatus === "pending" ? "処理待ちはありません" : "データなし"}

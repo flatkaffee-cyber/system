@@ -73,10 +73,22 @@ export default function Payables() {
 
           <div className="card total-card">
             <div>
+              {/* freee未接続のときは古い写しの数字。下の注記だけだと今の金額に見えた（2026-12-04） */}
+              {data.source === "snapshot" && (
+                <div style={{ display: "inline-block", fontSize: 13, fontWeight: 700, color: "#7a2e00", background: "#fff3c4", borderRadius: 6, padding: "2px 8px", marginBottom: 6 }}>
+                  ⚠️ {data.updatedAt}時点の古い数字です
+                </div>
+              )}
               <div className="total-label">未払い合計（残り）</div>
-              <div className="total-amount">¥{remaining.toLocaleString()}</div>
+              <div className="total-amount" style={data.source === "snapshot" ? { opacity: 0.65 } : undefined}>
+                ¥{remaining.toLocaleString()}
+              </div>
             </div>
           </div>
+          <p className="hint" style={{ margin: "0 0 10px" }}>
+            ここに出るのは立替（役員借入金）と未払金だけです。社会保険・定期請求・借入の返済は、それぞれのページで確認してください。
+            「支払い済みにする」は画面の上だけの確認用で、保存はされません（読み直すと元に戻ります）。
+          </p>
 
           <div className="card">
             <strong>📊 売上計画シートに実績を反映</strong>
