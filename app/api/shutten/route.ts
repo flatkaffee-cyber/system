@@ -4,6 +4,9 @@ import {
   addItem, updateItem, deleteItem, resetChecks, setDone,
   getTemplates, saveTemplate, deleteTemplate,
 } from "@/lib/shutten";
+import { getMenuItems } from "@/lib/menu";
+import { salesSummary, shoppingList, type EventPlan } from "@/lib/eventPlan";
+import { getPlan, savePlan, deletePlan } from "@/lib/eventPlanStore";
 
 export const runtime = "nodejs";
 
@@ -18,11 +21,22 @@ export async function GET(req: NextRequest) {
       events.find((e) => e.date >= today)?.id ||
       events[events.length - 1]?.id ||
       "";
-    const [items, templates] = await Promise.all([id ? getItems(id) : [], getTemplates()]);
+    const ev = events.find((e) => e.id === id);
+    const [items, templates, menu, plan] = await Promise.all([
+      id ? getItems(id) : [],
+      getTemplates(),
+      getMenuItems(),
+      ev ? getPlan(ev.id, ev.date) : null,
+    ]);
     return NextResponse.json({
       events,
       id,
       items,
+      plan,
+      summary: plan ? salesSummary(plan, menu) : null,
+      shopping: plan ? shoppingList(plan, menu) : [],
+      // 品目を選ぶ候補。原価表のメニュー
+      menu: menu.map((m) => ({ id: m.id, name: m.name, category: m.category, price: m.price, cost: m.cost })),
       templates: templates.map((t) => ({ id: t.id, name: t.name, count: t.items.length, updatedAt: t.updatedAt })),
     });
   } catch (e) {
@@ -40,6 +54,7 @@ type Body = {
   memo?: string;
   copyFrom?: string;
   templateId?: string;
+  plan?: EventPlan;
   cat?: string;
   name?: string;
   qty?: string;
@@ -67,6 +82,11 @@ export async function POST(req: NextRequest) {
         );
         return NextResponse.json({ ok: true, id: ev.id });
       }
+      case "savePlan": {
+        if (!b.id || !b.plan) break;
+        await savePlan(b.id, b.plan);
+        return NextResponse.json({ ok: true });
+      }
       case "saveTemplate": {
         if (!b.id || !b.name?.trim()) break;
         const tpl = await saveTemplate(b.name.trim(), b.id);
@@ -79,6 +99,7 @@ export async function POST(req: NextRequest) {
       case "deleteEvent":
         if (!b.id) break;
         await deleteEvent(b.id);
+        await deletePlan(b.id);
         return NextResponse.json({ ok: true });
       case "addItem":
         if (!b.id || !b.name?.trim() || !b.cat) break;

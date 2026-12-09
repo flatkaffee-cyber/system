@@ -25,7 +25,7 @@ export type FlatEvent = {
   /** 開催日 YYYY-MM-DD */
   date: string;
   lead: string;
-  /** 事前申込の締切（JST）。過ぎても当日参加は受ける */
+  /** 事前申込の締切（JST）。過ぎても当日参加は受ける（reservationOnly のときは受けない） */
   deadline: string;
   /** 申込を保存するKVのキー */
   kvKey: string;
@@ -41,6 +41,8 @@ export type FlatEvent = {
   ogImage?: string;
   /** LINEの友だち追加を必須にする。LINEから開かないと申し込めなくなる */
   requireLine?: boolean;
+  /** 予約制。締切を過ぎたら申込フォームを閉じ、当日参加も受けない */
+  reservationOnly?: boolean;
   /**
    * 申込ページに「いま◯人が参加予定です」を出さない。
    * 人数が少ないうちは、出すとかえって行きにくくなる。
@@ -147,6 +149,36 @@ export const EVENTS: FlatEvent[] = [
       "いつもより少しおしゃれをしてくると、より楽しめます（任意）",
     ],
     emoji: "🎶",
+  },
+  {
+    slug: "friendsmas",
+    title: "フレンズマスParty",
+    dateLabel: "12月25日（金）",
+    date: "2026-12-25",
+    lead: "みんなでお菓子の家を作って、クリスマスプレートを囲む夜です🎄",
+    // 予約制。12/23（水）の終わりまで
+    deadline: "2026-12-24T00:00:00+09:00",
+    reservationOnly: true,
+    kvKey: "friendsmas:entries",
+    plans: [
+      {
+        id: "party",
+        label: "🎄 パーティ参加（1ドリンク付き）",
+        price: 3500,
+        detail: "お菓子の家づくり・クリスマスプレート・ドリンク1杯込み。2杯目からは単品でご注文ください",
+      },
+    ],
+    requireLine: true,
+    hidePeople: true,
+    notes: [
+      "予約制です。12月23日（水）までにお申し込みください（当日のご参加はできません）",
+      "19:00 お菓子の家づくり → 20:00 クリスマスプレート → 21:00ごろ 交流ゲーム",
+      "お菓子の家は3〜4人のグループで作ります。おひとりでのご参加も大歓迎です",
+      "クリスマスプレート：ローストチキン・マッシュポテト・ホットサンド・クラムチャウダー・ブロッコリー",
+    ],
+    requestLabel: "アレルギーや苦手な食べ物（任意）",
+    requestPlaceholder: "例: えび・かにアレルギー、にんにくが苦手 など",
+    emoji: "🎄",
   },
 ];
 

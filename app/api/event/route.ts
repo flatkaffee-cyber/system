@@ -35,6 +35,7 @@ export async function GET(req: NextRequest) {
         slug: ev.slug, title: ev.title, dateLabel: ev.dateLabel, lead: ev.lead,
         requestLabel: ev.requestLabel, requestPlaceholder: ev.requestPlaceholder, notes: ev.notes,
         requireLine: !!ev.requireLine,
+        reservationOnly: !!ev.reservationOnly,
       },
       plans: ev.plans,
       closed: deadlinePassed(ev),
@@ -66,6 +67,13 @@ export async function POST(req: NextRequest) {
     const staff = await hasValidSession(req.cookies.get(AUTH_COOKIE)?.value);
     const ev = b.slug ? eventOf(b.slug) : currentEvent();
     if (!ev) return NextResponse.json({ error: "イベントが見つかりません" }, { status: 400 });
+    // 予約制のイベントは、締切を過ぎたら受け付けない（スタッフが代わりに入れる分は通す）
+    if (ev.reservationOnly && !staff && deadlinePassed(ev)) {
+      return NextResponse.json(
+        { error: "お申し込みの受付は終了しました。予約制のため当日のご参加はできません🙏" },
+        { status: 400 },
+      );
+    }
     const name = (b.name || "").trim();
     if (!name) return NextResponse.json({ error: "名前を入れてください" }, { status: 400 });
     const plan = b.planId ? planOf(ev, b.planId) : undefined;

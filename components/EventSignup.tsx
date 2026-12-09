@@ -13,6 +13,7 @@ type EventInfo = {
   slug: string; title: string; dateLabel: string; lead: string;
   requestLabel?: string; requestPlaceholder?: string; notes?: string[];
   requireLine?: boolean;
+  reservationOnly?: boolean;
 };
 
 // LIFF（LINE内ブラウザ）で開かれたときに、名前とユーザーIDを自動で取る。
@@ -273,7 +274,11 @@ export default function EventSignup({ slug }: { slug: string }) {
 
       {closed && (
         <div className="card warn">
-          事前申込の受付は終了しました。<strong>当日参加は歓迎です</strong>ので、そのままお越しください。
+          {ev?.reservationOnly ? (
+            <>お申し込みの受付は終了しました。<strong>予約制のイベントのため、当日のご参加はできません。</strong>ごめんなさい🙏</>
+          ) : (
+            <>事前申込の受付は終了しました。<strong>当日参加は歓迎です</strong>ので、そのままお越しください。</>
+          )}
         </div>
       )}
 
@@ -299,6 +304,7 @@ export default function EventSignup({ slug }: { slug: string }) {
 
       {err && <div className="card err-box">{err}</div>}
 
+      {!(closed && ev?.reservationOnly) && (
       <div className="card">
         <h2>お申し込み</h2>
 
@@ -372,6 +378,7 @@ export default function EventSignup({ slug }: { slug: string }) {
             : <>お支払いは<strong>当日、店内で</strong>お願いします。</>}
         </p>
       </div>
+      )}
       <Style />
     </div>
   );

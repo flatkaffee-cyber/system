@@ -2,6 +2,7 @@
 
 import { useState, useEffect, useCallback, useMemo } from "react";
 import Nav from "@/components/Nav";
+import PlanSection, { type Plan, type Summary, type ShoppingRow, type MenuOpt } from "@/components/shutten/PlanSection";
 
 // 外部イベントへの出店準備。持ち物をチェックしながら積み込む。
 // チェックは全員で共有（KV）。帰りの積み込みは「チェックを全部外す」でやり直す。
@@ -52,6 +53,11 @@ export default function ShuttenPage() {
   const [copyFrom, setCopyFrom] = useState("");
   const [templates, setTemplates] = useState<Tpl[]>([]);
   const [tplName, setTplName] = useState("");
+  // 売るものと目標（売上計画・買い出しリストはサーバーで計算したもの）
+  const [plan, setPlan] = useState<Plan | null>(null);
+  const [summary, setSummary] = useState<Summary | null>(null);
+  const [shopping, setShopping] = useState<ShoppingRow[]>([]);
+  const [menu, setMenu] = useState<MenuOpt[]>([]);
 
   const load = useCallback(async (target?: string) => {
     try {
@@ -62,6 +68,10 @@ export default function ShuttenPage() {
       setId(d.id || "");
       setItems(d.items || []);
       setTemplates(d.templates || []);
+      setPlan(d.plan || null);
+      setSummary(d.summary || null);
+      setShopping(d.shopping || []);
+      setMenu(d.menu || []);
       setErr("");
     } catch (e) {
       setErr(e instanceof Error ? e.message : "読み込みに失敗しました");
@@ -212,6 +222,24 @@ export default function ShuttenPage() {
       </div>
 
       {err && <p className="err">{err}</p>}
+
+      {!loading && id && plan && (
+        <PlanSection
+          plan={plan}
+          summary={summary}
+          shopping={shopping}
+          menu={menu}
+          onSave={async (p) => {
+            try {
+              await post({ action: "savePlan", plan: p });
+              await load(id);
+            } catch (e) {
+              setErr(e instanceof Error ? e.message : "保存に失敗しました");
+              throw e;
+            }
+          }}
+        />
+      )}
 
       {loading ? (
         <p style={{ textAlign: "center", color: "var(--muted)" }}>読み込み中...</p>

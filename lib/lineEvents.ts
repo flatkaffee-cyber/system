@@ -29,6 +29,8 @@ export function upcomingEvents(now: Date = new Date()): FlatEvent[] {
     .slice(0, 10);
   return [...EVENTS]
     .filter((e) => e.date >= jst)
+    // 予約制で締切を過ぎたものは、申し込めないので一覧から外す
+    .filter((e) => !(e.reservationOnly && now.getTime() >= new Date(e.deadline).getTime()))
     .sort((a, b) => (a.date < b.date ? -1 : 1));
 }
 
