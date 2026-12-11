@@ -2,6 +2,7 @@
 
 import { useState, useEffect, useCallback } from "react";
 import Nav from "@/components/Nav";
+import { changeRate, daysInMonth, type DateRow, type WeekdayAvg } from "@/lib/keiri/monthCompare";
 
 // みんなで見る「今月の成績」。
 // 数字を全員に開くためのページなので、細かい会計用語は使わず
@@ -17,7 +18,7 @@ type Data = {
   };
   days: { total: number; done: number; left: number };
   sales: {
-    total: number; orderCount: number; avgPerDay: number; byDay: { day: string; sales: number; count: number }[];
+    total: number; orderCount: number; avgPerDay: number; byDay: { day: string; sales: number; count: number; event: number }[];
     square?: number; uber?: { total: number; count: number; lastDate: string | null };
     events?: { ok: boolean; total: number; list: { date: string; label: string; amount: number }[] };
   };
@@ -30,11 +31,35 @@ type Data = {
   cashLeft: number;
   forecast: { sales: number; profit: number };
   breakEven: number;
+  /** 先月比。先月の売上が取れなかったときは ok=false */
+  compare?:
+    | { ok: false; prevMonth: string }
+    | {
+        ok: true;
+        prevMonth: string;
+        upto: number;
+        cur: { total: number; store: number };
+        prev: { total: number; store: number };
+        prevMonthTotal: number;
+        eventsOk: boolean;
+        days: DateRow[];
+        weekdays: { cur: WeekdayAvg[]; prev: WeekdayAvg[] };
+      };
 };
 
 const fmt = (n: number) => `¥${Math.round(n).toLocaleString()}`;
 const monthJST = () => new Date(Date.now() + 9 * 3600_000).toISOString().slice(0, 7);
 const WD = ["日", "月", "火", "水", "木", "金", "土"];
+/** 曜日の表は月曜から */
+const WEEK = [1, 2, 3, 4, 5, 6, 0];
+const md = (day: string) => `${Number(day.slice(5, 7))}/${Number(day.slice(8, 10))}`;
+/** 先月比の表示。片方が 0 の日は比べられないので「—」。符号を付けて色だけに頼らない */
+const delta = (cur: number, prev: number) => {
+  const r = changeRate(cur, prev);
+  if (r === null) return { t: "—", c: "flat" };
+  if (r === 0) return { t: "±0%", c: "flat" };
+  return r > 0 ? { t: `+${r}%`, c: "up" } : { t: `−${Math.abs(r)}%`, c: "down" };
+};
 
 export default function Seiseki() {
   const [month, setMonth] = useState(monthJST());
@@ -87,7 +112,17 @@ export default function Seiseki() {
     } finally { setBusy(false); }
   };
 
-  const maxDay = d ? Math.max(1, ...d.sales.byDay.map((x) => x.sales)) : 1;
+  const cmp = d?.compare?.ok ? d.compare : null;
+  const maxDay = d
+    ? Math.max(1, ...(cmp ? cmp.days.flatMap((r) => [r.cur, r.prev]) : d.sales.byDay.map((x) => x.sales)))
+    : 1;
+  // 先月の何日分と比べたか。先月より今月が長い・同じなら先月まるごと
+  const prevLabel = cmp
+    ? cmp.upto >= daysInMonth(cmp.prevMonth)
+      ? `先月（${Number(cmp.prevMonth.slice(5))}月）`
+      : `先月の同じ日まで（${Number(cmp.prevMonth.slice(5))}/1〜${cmp.upto}）`
+    : "";
+  const hasEvents = !!cmp && (cmp.cur.total !== cmp.cur.store || cmp.prev.total !== cmp.prev.store);
   const profitPositive = (d?.pnl.profit ?? 0) >= 0;
 
   return (
@@ -137,6 +172,21 @@ export default function Seiseki() {
               {d.sales.events && !d.sales.events.ok && (
                 <div className="sub warn">イベントの売上を読み込めなかったので、入っていません</div>
               )}
+              {cmp && cmp.upto > 0 && (
+                <div className="vs">
+                  <div>
+                    <span>{prevLabel} {fmt(cmp.prev.total)}</span>
+                    <b className={delta(cmp.cur.total, cmp.prev.total).c}>{delta(cmp.cur.total, cmp.prev.total).t}</b>
+                  </div>
+                  {hasEvents && (
+                    <div>
+                      <span>出店を除くと {fmt(cmp.cur.store)} ／ 先月 {fmt(cmp.prev.store)}</span>
+                      <b className={delta(cmp.cur.store, cmp.prev.store).c}>{delta(cmp.cur.store, cmp.prev.store).t}</b>
+                    </div>
+                  )}
+                </div>
+              )}
+              {d.compare && !d.compare.ok && <div className="sub warn">先月の売上を読み込めなかったので、先月比は出していません</div>}
             </div>
             <div className="big">
               <div className="cap">目標 {d.target ? fmt(d.target) : "未設定"}</div>
@@ -240,19 +290,91 @@ export default function Seiseki() {
 
           <section className="card">
             <h2>日ごとの売上</h2>
-            <ul className="days">
-              {d.sales.byDay.map((x) => {
-                const wd = WD[new Date(`${x.day}T00:00:00+09:00`).getDay()];
-                return (
-                  <li key={x.day}>
-                    <span className="dt">{x.day.slice(5)}<i>{wd}</i></span>
-                    <span className="track"><i style={{ width: `${(x.sales / maxDay) * 100}%` }} /></span>
-                    <span className="v">{fmt(x.sales)}</span>
-                  </li>
-                );
-              })}
-            </ul>
+            {cmp ? (
+              <>
+                <p className="legend">
+                  <span><i className="sw now" />今月</span>
+                  <span><i className="sw was" />先月の同じ日付</span>
+                  <span className="hint">曜日はずれます。曜日で比べるときは下の表を見てください</span>
+                </p>
+                <ul className="days cmp">
+                  {cmp.days.map((r) => {
+                    const wd = WD[new Date(`${r.day}T00:00:00+09:00`).getDay()];
+                    const isToday = r.day === d.today;
+                    const dl = delta(r.cur, r.prev);
+                    return (
+                      <li key={r.day} className={r.cur === 0 && !isToday ? "off" : ""}>
+                        <span className="dt">{r.day.slice(5)}<i>{wd}</i></span>
+                        <span className="track">
+                          <i className="now" style={{ width: `${(r.cur / maxDay) * 100}%` }} />
+                          <i className="was" style={{ width: `${(r.prev / maxDay) * 100}%` }} />
+                        </span>
+                        <span className="v">
+                          {r.cur > 0 ? fmt(r.cur) : "—"}
+                          <small>
+                            {r.prevDay ? `${md(r.prevDay)} ${r.prev > 0 ? fmt(r.prev) : "—"}` : "先月なし"}
+                          </small>
+                        </span>
+                        <span className={`dl ${isToday ? "flat" : dl.c}`}>{isToday ? "今日" : dl.t}</span>
+                      </li>
+                    );
+                  })}
+                </ul>
+                <p className="note">
+                  出店の日は出店の売上も入っています（上の「イベント出店」）。「—」は売上のない日（定休日など）。今日は営業中なので比べていません。
+                </p>
+              </>
+            ) : (
+              <ul className="days">
+                {d.sales.byDay.map((x) => {
+                  const wd = WD[new Date(`${x.day}T00:00:00+09:00`).getDay()];
+                  return (
+                    <li key={x.day}>
+                      <span className="dt">{x.day.slice(5)}<i>{wd}</i></span>
+                      <span className="track"><i className="now" style={{ width: `${(x.sales / maxDay) * 100}%` }} /></span>
+                      <span className="v">{fmt(x.sales)}</span>
+                    </li>
+                  );
+                })}
+              </ul>
+            )}
           </section>
+
+          {cmp && (
+            <section className="card">
+              <h2>曜日ごとの1日平均（先月と比べる）</h2>
+              <table className="wk">
+                <thead>
+                  <tr>
+                    <th scope="col">曜日</th>
+                    <th scope="col">今月</th>
+                    <th scope="col">先月</th>
+                    <th scope="col">増減</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {WEEK.map((wd) => {
+                    const c = cmp.weekdays.cur[wd];
+                    const p = cmp.weekdays.prev[wd];
+                    const dl = delta(c.avg, p.avg);
+                    return (
+                      <tr key={wd} className={wd === 0 || wd === 6 ? "we" : ""}>
+                        <th scope="row">{WD[wd]}</th>
+                        <td>{c.days ? fmt(c.avg) : "—"}<small>{c.days}日</small></td>
+                        <td>{p.days ? fmt(p.avg) : "—"}<small>{p.days}日</small></td>
+                        <td className={`dl ${dl.c}`}>{dl.t}</td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+              <p className="note">
+                店の売上（レジ＋Uber Eats）だけで、店の外の出店は入れていません。店の中のイベント（ゲームナイトなど）は入っています。
+                売上のあった日の数で割った平均で、営業中の今日は入れていません。
+                {!cmp.eventsOk && " 出店の売上を読み込めなかったので、出店のあった日は店の売上と区別できていません。"}
+              </p>
+            </section>
+          )}
         </>
       )}
 
@@ -299,6 +421,32 @@ export default function Seiseki() {
         .days .track { background: #f2f2f2; border-radius: 4px; height: 12px; overflow: hidden; }
         .days .track i { display: block; height: 100%; background: #63b3ed; }
         .days .v { text-align: right; font-variant-numeric: tabular-nums; }
+        /* 先月比つき。今月の棒の下に先月の細い棒、右に増減 */
+        .days.cmp li { grid-template-columns: 62px 1fr 84px 46px; padding: 4px 0; border-bottom: 1px dashed #f0f0f0; }
+        .days.cmp li.off .dt, .days.cmp li.off .v { color: #b5b5b5; }
+        .days.cmp .track { background: none; height: auto; display: grid; gap: 2px; border-radius: 0; }
+        .days.cmp .track i { height: 8px; min-width: 0; border-radius: 0 3px 3px 0; }
+        .days.cmp .track i.was { height: 4px; background: #d69e2e; }
+        .days .v small { display: block; font-size: 10.5px; color: #8a8a8a; line-height: 1.3; }
+        .dl { text-align: right; font-variant-numeric: tabular-nums; font-weight: 600; font-size: 12px; }
+        .dl.up, .vs b.up { color: #1a7f37; }
+        .dl.down, .vs b.down { color: #c53030; }
+        .dl.flat, .vs b.flat { color: #999; font-weight: 400; }
+        .legend { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 14px; font-size: 12px; color: #555; margin: -4px 0 8px; }
+        .legend .sw { display: inline-block; width: 14px; height: 8px; border-radius: 0 3px 3px 0; margin-right: 5px; vertical-align: 0; background: #63b3ed; }
+        .legend .sw.was { height: 4px; background: #d69e2e; vertical-align: 2px; }
+        .legend .hint { flex-basis: 100%; font-size: 11px; color: #8a8a8a; }
+        .vs { margin-top: 8px; padding-top: 8px; border-top: 1px solid #f0f0f0; font-size: 12px; color: #666; display: grid; gap: 3px; }
+        .vs div { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+        .vs span { font-variant-numeric: tabular-nums; }
+        .vs b { font-size: 14px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+        table.wk { width: 100%; border-collapse: collapse; font-size: 13px; }
+        table.wk th, table.wk td { padding: 7px 6px; border-bottom: 1px solid #f0f0f0; text-align: right; font-variant-numeric: tabular-nums; }
+        table.wk thead th { font-size: 11.5px; font-weight: 400; color: #777; border-bottom: 1px solid #e5e5e5; }
+        table.wk th:first-child { text-align: left; width: 3em; }
+        table.wk tbody th { font-weight: 600; color: #444; }
+        table.wk tr.we th { color: #2b6cb0; }
+        table.wk td small { display: block; font-size: 10.5px; color: #999; }
       `}</style>
     </main>
   );
