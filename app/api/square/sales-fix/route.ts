@@ -15,7 +15,7 @@ export async function GET() {
   }
 }
 
-// POST { orderId, items: [{name, qty, amount}] } → 中身を登録（itemsが空なら解除）
+// POST { orderId, items: [{name, qty, amount, variation?, note?}] } → 中身を登録（itemsが空なら解除）
 // 合計はSquareの金額が正なので、こちらでは変えない。金額の合計が違う場合は警告だけ返す。
 export async function POST(req: NextRequest) {
   try {
@@ -23,7 +23,14 @@ export async function POST(req: NextRequest) {
     if (!b.orderId) return NextResponse.json({ error: "orderIdが必要です" }, { status: 400 });
     const items: FixItem[] = (b.items ?? [])
       .filter((i) => i?.name && i.amount != null)
-      .map((i) => ({ name: String(i.name).trim(), qty: Number(i.qty) || 1, amount: Number(i.amount) }));
+      .map((i) => ({
+        name: String(i.name).trim(),
+        qty: Number(i.qty) || 1,
+        amount: Number(i.amount),
+        // 種類とメモ（セットのホットサンド／ドリンク）も残す。2026-12-11 までは捨てていた
+        ...(i.variation ? { variation: String(i.variation).trim() } : {}),
+        ...(i.note ? { note: String(i.note).trim() } : {}),
+      }));
     await saveFix(b.orderId, items);
     const sum = items.reduce((n, i) => n + i.amount, 0);
     return NextResponse.json({
