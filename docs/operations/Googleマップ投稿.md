@@ -71,3 +71,12 @@
 
 - 前の2回の却下にはふれなくてよい。新しい申請として出す
 - 通ったら：割り当てが 300 になる → Google My Business API と My Business Business Information API を有効にする → SNS Desk の「口コミ」→「いま確かめる」で店を読み直す → 出し先で flat. をえらぶ
+
+## 12/11 3回目を送信
+- ケースID **2-2389000042058**（flat.kaffee@gmail.com）。審査は7〜10営業日。重ねて申請しない
+- 入口が変わっていた：`support.google.com/business/contact/api_default` はヘルプのトップに飛ばされる。今は **https://support.google.com/business/workflow/16726127?hl=en**（アカウント確認 → 店をえらぶ → 番号とサイト → 60日 → 許可済みプロジェクト → 最後の Continue でそのまま送信。確認画面は無い）
+- 中身：店 flat.（駐車場ではない方）、プロジェクト番号 626976120251、会社サイト https://flathikone.com/、60日以上＝Yes、許可済みプロジェクト＝No
+- 自由記述2つ：
+  - How did you hear：Google Business Profile APIs developer documentation (Prerequisites page)
+  - Primary reason：To manage our own cafe's Business Profile (local posts, review replies and performance metrics) through our internal tools, operated only by our own staff.
+- 上の「3回目の申請（下書き）」の長い英文は、フォームで聞かれなかったので使っていない
