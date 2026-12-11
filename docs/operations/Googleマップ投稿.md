@@ -44,3 +44,30 @@
 - 会社サイト https://www.instagram.com/flat.hikone/ （プロフィールのウェブサイトと同じ。11/24 にプロフィールのボタンがこのURLに飛ぶのを確認）
 - ほかはプロジェクト番号 626976120251、60日以上＝Yes、許可済みプロジェクト＝No。重ねて申請しない
 - 通ったら：flat.kaffee に2段階認証を入れる → Cloud Console でAPI 3つを有効化・同意画面に business.manage → /instagram の「Googleマップの店につなぐ」
+
+## 11/24 の2回目も却下（12/11 に確認）
+- 返事は 11/24 に flat.kaffee@gmail.com に届いていた。理由：会社サイトがSNSのリンクで、APIの審査には使えない
+- 12/11、公式サイト https://flathikone.com/ を公開。プロフィールのウェブサイトもこのURLになり、Googleマップの公開ページに「flathikone.com」と出ることを確かめた
+- サイトの店名・住所（京町二丁目3-1）・電話（0749-46-5355）・営業時間・火曜定休は、プロフィールと合っている
+- 12/11 時点で、プロジェクト 626976120251（My First Project）の割り当ては 0。有効なAPIは Account Management と Performance だけ。SNS Desk のOAuthクライアント「sns-desk」も同じプロジェクトにある
+- 12/11、特別営業時間に 2027/01/01 休業を入れた（年末年始はほかは通常営業、火曜定休はそのまま）
+
+## 3回目の申請（下書き・12/11）
+送るのは達郎。[申請の説明のページ](https://developers.google.com/my-business/content/prereqs?hl=ja) の「GBP API お問い合わせフォーム」から、「Application for Basic API Access（基本の API アクセスの申請）」をえらぶ。
+
+| 項目 | 書くこと |
+|---|---|
+| メール | flat.kaffee@gmail.com（プロフィールのオーナー） |
+| 会社名 | 合同会社flat.（店名 flat.） |
+| 会社サイト | https://flathikone.com/ （プロフィールと一字一句同じ。末尾の `/` まで） |
+| プロジェクト番号 | 626976120251 |
+| 60日以上確認済み | Yes |
+| すでに許可済みのプロジェクト | No |
+| 管理する店の数 | 2（flat. と flat. お客様専用駐車場） |
+
+使いみちを聞かれたら（英語）：
+
+> We run "flat.", a cafe and bar in Kyomachi, Hikone, Shiga, Japan. We will use the Business Profile APIs only for our own two Business Profiles ("flat." and its customer parking), operated by our own staff through internal tools: (1) publishing our own Instagram feed posts and staff-approved announcements as local posts, (2) reading reviews and sending replies that a staff member has checked and submitted, and (3) viewing performance metrics such as website clicks. We do not manage profiles for other businesses. Reviews, ratings and metrics are read from Google when needed and are not stored long-term. When drafting a reply, the review text (without the reviewer's name) may be sent to an AI writing service; a staff member always checks the reply before it is sent.
+
+- 前の2回の却下にはふれなくてよい。新しい申請として出す
+- 通ったら：割り当てが 300 になる → Google My Business API と My Business Business Information API を有効にする → SNS Desk の「口コミ」→「いま確かめる」で店を読み直す → 出し先で flat. をえらぶ
