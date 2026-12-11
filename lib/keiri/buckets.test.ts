@@ -76,6 +76,13 @@ test("イベント日の支払報酬はイベント、摘要に返金は臨時�
   assert.equal(classify({ account: "売上高", description: "", tags: [], date: "2026-09-02", eventDays: ev, fromAdvance: true }).reason, "前受金からの振り替え");
 });
 
+test("摘要に物販のある行（制作代・月末の在庫の振替伝票）は臨時", () => {
+  const ev = new Set<string>();
+  const r = classify({ account: "期末商品棚卸高", description: "物販の在庫 月末（翌月1日に戻す）: 店用Tシャツ", tags: [], date: "2026-11-30", eventDays: ev, fromAdvance: false });
+  assert.deepEqual(r, { auto: "irregular", reason: "摘要に物販" });
+  assert.equal(classify({ account: "地代家賃", description: "月末振替（翌月1日に戻す）: 12月分の店舗家賃", tags: [], date: "2026-11-30", eventDays: ev, fromAdvance: false }).auto, "regular");
+});
+
 test("臨時の一覧には前受金の動きも並び、合計が臨時の数字と一致する", () => {
   const r = buildLines({ ...none, accounts, deals: [
     { id: 30, issue_date: "2026-09-01", type: "income", details: [{ account_item_id: 5, amount: 10396, entry_side: "credit" }] },

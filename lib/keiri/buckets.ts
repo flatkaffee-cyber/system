@@ -67,6 +67,8 @@ export function classify(x: {
   if (/返金|出金取消|キャッシュバック/.test(x.description)) return { auto: "irregular", reason: "返金・取消" };
   const hit = x.tags.filter((t) => IRREGULAR_TAGS.includes(t));
   if (hit.length > 0) return { auto: "irregular", reason: `タグ「${hit.join("・")}」` };
+  // 物販（Tシャツ・スウェット）の制作代と、その月末の在庫の振替伝票。領収書のタグが付かない行も摘要で拾う
+  if (/物販/.test(x.description)) return { auto: "irregular", reason: "摘要に物販" };
   const onEventDay = x.eventDays.has(x.date);
   if (/DJ|イベント|ライブ/.test(x.description) || (onEventDay && ["支払報酬", "賃借料"].includes(x.account))) {
     return { auto: "event", reason: onEventDay ? "イベント日の費用・売上" : "摘要にイベント" };
