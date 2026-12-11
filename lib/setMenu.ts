@@ -17,12 +17,29 @@ export const SET_DRINKS = [
   "烏龍茶", "ジャスミン茶", "オレンジ", "パイナップル", "グアバ", "コーラ", "ジンジャーエール",
 ];
 
+/**
+ * 季節のドリンク。セットで選べるのは、Squareのメニューに出ている（提供停止にしていない）間だけ。
+ * キーはセットのメモに入る書き方、値はSquareの商品名。2026-12-11 ドリンクセットでジンジャーブレッドミルクが選べなかったので足した
+ * お酒（グリューワイン）とプロテインスムージーはセットの対象外なので入れない
+ */
+export const SEASONAL_SET_DRINKS: Record<string, string> = {
+  ジンジャーブレッドラテHOT: "ジンジャーブレッドラテ",
+  ジンジャーブレッドラテICE: "ジンジャーブレッドラテ",
+  ジンジャーブレッドミルク: "ジンジャーブレッドミルク（Hotのみ）",
+  ティーカプチーノ: "ティーカプチーノ",
+};
+
 /** セットの行のメモ。ホットサンドとドリンクを「／」でつなぐ */
 export const setNote = (hotsand: string, drink?: string) => (drink ? `${hotsand}／${drink}` : hotsand);
 
 /** 販売期間の外のドリンク（例 10〜3月のコールドブリュー）を除いたセットのドリンク */
-export const setDrinksInSeason = (offSeason: string[]) =>
-  SET_DRINKS.filter((d) => !offSeason.some((n) => d === n || d.includes(n) || n.includes(d)));
+/** menuNames を渡すと、メニューに出ている季節のドリンクも足す */
+export const setDrinksInSeason = (offSeason: string[], menuNames: string[] = []) => [
+  ...SET_DRINKS.filter((d) => !offSeason.some((n) => d === n || d.includes(n) || n.includes(d))),
+  ...Object.entries(SEASONAL_SET_DRINKS)
+    .filter(([, sq]) => menuNames.includes(sq))
+    .map(([d]) => d),
+];
 
 /** セットの商品名（スープセット・ドリンクセット・フルセット） */
 export const SET_NAMES = new Set(["スープセット", "ドリンクセット", "フルセット"]);

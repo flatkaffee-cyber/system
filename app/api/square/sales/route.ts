@@ -188,7 +188,7 @@ export async function GET(req: NextRequest) {
       // 打ち間違い（別の商品で会計してしまった）を直すのにも使うため。
       const fixed = itemFixes[o.id];
       if (fixed?.length) {
-        return fixed.map((f) => ({ ...f, note: "", recovered: true, manual: true }));
+        return fixed.map((f) => ({ ...f, note: f.note ?? "", recovered: true, manual: true }));
       }
       const hasName = (o.line_items || []).some((li: any) => named(li));
       if (hasName) return null;

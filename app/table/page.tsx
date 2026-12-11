@@ -987,7 +987,7 @@ export default function TablePage() {
                     id: "set-drink",
                     name: `${drinkPending.item.name}（${drinkPending.hotsand}）のドリンク`,
                     category: "",
-                    variations: setDrinksInSeason(offSeason).map((n) => ({ id: `drink-${n}`, name: n, price: 0 })),
+                    variations: setDrinksInSeason(offSeason, menu.map((m) => m.name)).map((n) => ({ id: `drink-${n}`, name: n, price: 0 })),
                   }}
                   stock={stock}
                   onPick={selectDrink}
@@ -1883,7 +1883,7 @@ export default function TablePage() {
                 id: "set-drink",
                 name: `${drinkPending.item.name}（${drinkPending.hotsand}）のドリンク`,
                 category: "",
-                variations: setDrinksInSeason(offSeason).map((n) => ({ id: `drink-${n}`, name: n, price: 0 })),
+                variations: setDrinksInSeason(offSeason, menu.map((m) => m.name)).map((n) => ({ id: `drink-${n}`, name: n, price: 0 })),
               }}
               stock={stock}
               onPick={selectDrink}

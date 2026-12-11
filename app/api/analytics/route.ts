@@ -46,11 +46,14 @@ const SET_DRINK_NAME: Record<string, string> = {
   グアバ: "グアバジュース",
   コーラ: "コカ・コーラ",
   烏龍茶: "ウーロン茶",
+  ジンジャーブレッドミルク: "ジンジャーブレッドミルク（Hotのみ）",
 };
 const SET_DRINK_BASES = new Set([
   "エスプレッソ", "アメリカーノ", "カフェラテ", "ドリップコーヒー", "コールドブリュー", "エスプレッソトニック",
   "抹茶ラテ", "チョコミルク", "梅ライムソーダ", "柚子レモネード", "紅茶", "烏龍茶", "ジャスミン茶",
   "オレンジ", "パイナップル", "グアバ", "コーラ", "ジンジャーエール",
+  // 季節のドリンク（lib/setMenu の SEASONAL_SET_DRINKS）
+  "ジンジャーブレッドラテ", "ジンジャーブレッドミルク", "ティーカプチーノ",
 ]);
 function setDrinkOf(t: string): { name: string; variant?: string } | null {
   const m = /^(.+?)(HOT|ICE)$/i.exec(t);
