@@ -16,6 +16,9 @@ const SUGGESTIONS = [
   "freeeで差額が出た明細はどうする？",
 ];
 
+/** 営業中に使う画面。チャットのボタンを出さない */
+const BUSY_PATHS = new Set(["/", "/table", "/kitchen", "/shutten/reji"]);
+
 export default function HelpWidget() {
   const [open, setOpen] = useState(false);
   const [messages, setMessages] = useState<Msg[]>([]);
@@ -66,6 +69,9 @@ export default function HelpWidget() {
   // お客さんが開くページ（スタンプカード・イベント申込・ログイン）には、スタッフ用のチャットを出さない
   // （2026-11-12 坂本さん。スタンプカードの画面に「使い方を聞く」が出ていた）。管理の /event/kanri などは出す
   if (isCustomerPath(path)) return null;
+  // 営業中に手早く押す画面では、右下のボタンが会計・注文のボタンに重なるので出さない
+  // （2026-12-04 使いやすさの見直し。出店レジの「クリア」、KDS、注文に重なっていた）
+  if (BUSY_PATHS.has(path)) return null;
 
   if (!open) {
     return (

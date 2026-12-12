@@ -21,6 +21,7 @@ export const NAV_GROUPS: NavGroup[] = [
     { href: "/opening", label: "業務チェック" },
     { href: "/table", label: "注文" },
     { href: "/kitchen", label: "KDS" },
+    { href: "/rejishime", label: "レジ締め" },
     { href: "/stamp", label: "スタンプカード" },
     { href: "/schedule", label: "店舗予定" },
     { href: "/instagram", label: "インスタ" },
@@ -52,14 +53,18 @@ export const NAV_GROUPS: NavGroup[] = [
     { href: "/buppan", label: "物販登録" },
   ]),
   one("suji", "数字", [
+    // 手元のお金があと何か月もつか。損益だけでは借入の元金や立替の返済が見えないため（2026-12-04）
+    { href: "/okane", label: "お金の見通し" },
     { href: "/seiseki", label: "今月の成績" },
+    // freee の損益計算書。経理の月次の中にあり、数字のメニューから行けなかった（2026-12-04「P/Lはどこ？」）
+    { href: "/keiri?view=pl", label: "損益（P/L）" },
     { href: "/keikaku", label: "売上計画" },
     { href: "/monthly", label: "月次レポート" },
     { href: "/sales", label: "売上" },
     { href: "/uber", label: "Uber Eats" },
     { href: "/bunseki", label: "分析" },
     { href: "/reports", label: "レポート" },
-    { href: "/accounting", label: "経営" },
+    { href: "/accounting", label: "経営（旧・手入力）" },
   ]),
   {
     key: "keiri",

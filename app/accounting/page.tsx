@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useEffect, useCallback } from "react";
+import Link from "next/link";
 import Nav from "@/components/Nav";
 
 type MonthlyData = {
@@ -179,10 +180,21 @@ export default function AccountingPage() {
   return (
     <div className="wrap">
       <header>
-        <h1>📊 経営管理</h1>
+        <h1>📊 経営管理（旧・手入力）</h1>
         <p>売上・原価・経費・損益を一括管理</p>
       </header>
       <Nav />
+
+      {/* この画面は手入力の数字で、freee とつながっていない。本物の損益と取り違えないように知らせる（2026-12-04） */}
+      <div className="card" style={{ padding: 14, background: "#fff4e5", border: "1px solid #f0c48a" }}>
+        <strong style={{ fontSize: 14 }}>⚠️ ここは手入力の古い集計です（freee とつながっていません）</strong>
+        <p style={{ fontSize: 13, margin: "6px 0 10px", lineHeight: 1.7 }}>
+          売上は Square だけ、経費は手入力です。正式な損益は freee の数字を使ってください。
+        </p>
+        <Link href="/keiri?view=pl" style={{ display: "inline-block", fontSize: 14, fontWeight: 700, padding: "8px 14px", borderRadius: 8, background: "var(--accent)", color: "#fff", textDecoration: "none" }}>
+          freee の損益（P/L）を見る →
+        </Link>
+      </div>
 
       {/* 月選択 */}
       <div className="card" style={{ padding: 14 }}>

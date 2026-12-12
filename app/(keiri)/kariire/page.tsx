@@ -38,15 +38,22 @@ export default function KariirePage() {
   const [rule, setRule] = useState<Rule | null>(null);
   const [openPlan, setOpenPlan] = useState<string | null>(null);
 
+  // 読み込みの失敗を「何もない」と取り違えないように持っておく（2026-12-04）
+  const [loadError, setLoadError] = useState("");
+
   const load = useCallback(async () => {
+    setLoadError("");
     try {
       const res = await fetch("/api/kariire");
       const data = await res.json();
+      if (!res.ok) throw new Error(data.error || `読み込みに失敗しました（${res.status}）`);
       setAdvances(data.advances || []);
       setSummary(data.summary || null);
       setPersons(data.persons ?? null);
       setRule(data.rule ?? null);
-    } catch { /* */ } finally {
+    } catch (e) {
+      setLoadError(e instanceof Error ? e.message : "読み込みに失敗しました");
+    } finally {
       setLoading(false);
     }
   }, []);
@@ -76,6 +83,8 @@ export default function KariirePage() {
 
       {loading ? (
         <p style={{ textAlign: "center", color: "var(--muted)" }}>読み込み中...</p>
+      ) : loadError ? (
+        <p className="err">読み込めませんでした。立替が無いという意味ではありません（{loadError}）</p>
       ) : !summary ? (
         <p>データなし</p>
       ) : (

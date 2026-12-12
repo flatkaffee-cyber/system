@@ -145,7 +145,7 @@ export default function Kyuyo() {
       </section>
 
       <style jsx>{`
-        .ky { max-width: 820px; margin: 0 auto; padding: 16px 14px 60px; }
+        .ky { max-width: 820px; margin: 0 auto; padding: 16px 16px 96px; }
         h1 { font-size: 20px; margin: 12px 0 4px; }
         h2 { font-size: 15px; margin: 0; }
         .ky-lead { color: #666; font-size: 13px; margin: 0 0 14px; max-width: 60ch; line-height: 1.7; }

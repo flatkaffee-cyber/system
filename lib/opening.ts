@@ -47,6 +47,8 @@ export type Task = {
   waffleMorning?: boolean;
   /** 発注リストへ行く作業 */
   orderList?: boolean;
+  /** 手順が別のページにある作業。そのページへのボタンを出す */
+  link?: { href: string; label: string };
   /** 届いていない発注があるときだけ出す作業 */
   pendingOrder?: boolean;
   /** 「やった／今日はやらなくていい」を選ぶ作業。押したほうが記録される */
@@ -400,6 +402,8 @@ export const TASKS: Task[] = [
     phase: "締め",
     name: "レジを締める",
     detail: "手順は「レジ締め」のページにあります",
+    // 案内文だけで、行き方がどこにもなかった（2026-12-04）
+    link: { href: "/rejishime", label: "レジ締めのページを開く" },
   },
   {
     // 2026-09-13と9/14に続けて抜き忘れ、3日分がドロワーに溜まった。

@@ -131,13 +131,13 @@ export default function Help() {
             }}
             placeholder="例: 領収書を登録したあとは何をする？"
             disabled={streaming}
-            style={{ flex: 1 }}
+            style={{ flex: 1, minWidth: 0 }}
           />
           <button
             className="primary"
             onClick={() => send(input)}
             disabled={streaming || !input.trim()}
-            style={{ flex: "0 0 auto" }}
+            style={{ flex: "0 0 auto", width: "auto" }}
           >
             {streaming ? "…" : "送信"}
           </button>

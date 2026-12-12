@@ -10,6 +10,7 @@ import Nav from "@/components/Nav";
 type Data = {
   month: string;
   today: string;
+  squareOk?: boolean;
   settings: {
     costRate: number; fixedCost: number; laborCost: number;
     targets: Record<string, number>;
@@ -107,6 +108,11 @@ export default function Seiseki() {
       </div>
 
       {err && <p className="err">{err}</p>}
+      {d && d.squareOk === false && (
+        <p className="err">
+          ⚠️ レジ（Square）の売上を読めませんでした。下の売上と利益は、レジの分が入っていない数字です。
+        </p>
+      )}
 
       {edit && d && (
         <section className="card edit">
@@ -257,7 +263,7 @@ export default function Seiseki() {
       )}
 
       <style jsx>{`
-        main { max-width: 860px; margin: 0 auto; padding: 16px 14px 60px; }
+        main { max-width: 860px; margin: 0 auto; padding: 16px 16px 96px; }
         h1 { font-size: 20px; margin: 12px 0 4px; }
         .lead { color: #666; font-size: 13px; margin: 0 0 14px; }
         .bar { display: flex; gap: 8px; align-items: center; margin-bottom: 14px; flex-wrap: wrap; }

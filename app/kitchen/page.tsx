@@ -221,6 +221,24 @@ export default function KitchenPage() {
       padding: 16,
       fontFamily: "-apple-system, 'Hiragino Kaku Gothic ProN', sans-serif",
     }}>
+      {/* 音は開くたびにOFFに戻る（ブラウザが、タップなしで音を鳴らすことを許さないため）。気づけるように帯で知らせる */}
+      {!soundEnabled && (
+        <button
+          onClick={() => {
+            setSoundEnabled(true);
+            soundEnabledRef.current = true;
+            initAudio();
+            playSound();
+          }}
+          style={{
+            width: "100%", marginBottom: 12, padding: "12px 14px", borderRadius: 10,
+            border: "none", background: "#8a1c1c", color: "#fff", fontSize: 15,
+            fontWeight: 700, cursor: "pointer", textAlign: "left",
+          }}
+        >
+          🔕 新しい注文の音がOFFです。ここを押すとONになります
+        </button>
+      )}
       {/* ヘッダー */}
       <div style={{
         display: "flex",
@@ -231,6 +249,10 @@ export default function KitchenPage() {
         borderBottom: "1px solid #333",
       }}>
         <div>
+          {/* KDS は全画面で使うのでメニューの帯を出していない。ほかの画面へ戻る道だけ置く（2026-12-04） */}
+          <a href="/opening" style={{ fontSize: 13, color: "#bbb", textDecoration: "none", display: "inline-block", padding: "4px 0" }}>
+            ← ほかの画面へ
+          </a>
           <h1 style={{ margin: 0, fontSize: 22 }}>🍳 キッチン</h1>
           <span style={{ fontSize: 12, color: "#888" }}>
             {inProgress.length}件 調理中

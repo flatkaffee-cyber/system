@@ -17,8 +17,9 @@ import BucketMenu from "./BucketMenu";
 import ScopePl from "./ScopePl";
 import { isScope, SCOPE_BUCKET, type Bucket, type Scope } from "@/lib/keiri/buckets";
 import type { RowMarks } from "@/lib/keiri/notes";
+import { overdueNotices, totalOf } from "@/lib/shaho";
 
-// 月次ページ。上から 月のタブ → 数字のカード → 道具の帯 → 表（経理で見る）または損益計算書（会計で見る）。
+// 月次ページ。上から 月のタブ → 数字のカード → 道具の帯 → 表（経理で見る）または損益計算書（損益（P/L））。
 export default function KeiriMonthly() {
   const router = useRouter();
   const sp = useSearchParams();
@@ -133,9 +134,17 @@ export default function KeiriMonthly() {
     [data],
   );
   const t = data?.cash?.totals;
+  // 期限を過ぎた社会保険。社会保険のページにしか出ず、9月分の未納に帳簿を見るまで気づかなかった（2026-12-04）
+  const lateShaho = overdueNotices(new Date(Date.now() + 9 * 3600_000).toISOString().slice(0, 10));
 
   return (
     <main className="wide">
+      {lateShaho.length > 0 && (
+        <a href="/shaho" className="late-alert">
+          ⚠️ 社会保険 {lateShaho.map((n) => `${Number(n.month.slice(5))}月分`).join("・")}（
+          {yen(lateShaho.reduce((s, n) => s + totalOf(n), 0))}）が納付期限を過ぎています → 社会保険のページへ
+        </a>
+      )}
       <div className="head">
         <h1>{monthLabel(month)}の月次</h1>
         <div className="views scope" role="tablist" aria-label="範囲">
@@ -208,7 +217,7 @@ export default function KeiriMonthly() {
         )}
         <div className="views" role="tablist" aria-label="見方">
           <button type="button" role="tab" aria-selected={view === "cash"} className={view === "cash" ? "on" : ""} onClick={() => go(month, "cash")}>経理で見る</button>
-          <button type="button" role="tab" aria-selected={view === "pl"} className={view === "pl" ? "on" : ""} onClick={() => go(month, "pl")}>会計で見る</button>
+          <button type="button" role="tab" aria-selected={view === "pl"} className={view === "pl" ? "on" : ""} onClick={() => go(month, "pl")}>損益（P/L）</button>
           <button type="button" role="tab" aria-selected={view === "items"} className={view === "items" ? "on" : ""} onClick={() => go(month, "items")}>品目で見る</button>
         </div>
       </div>
@@ -259,6 +268,7 @@ export default function KeiriMonthly() {
       <style jsx>{`
         main.wide { max-width: none; padding: 20px 24px 64px; }
         h1 { font-size: 22px; margin: 0; }
+        .late-alert { display: block; margin-bottom: 12px; padding: 12px 14px; border-radius: 10px; background: #fde8e8; border: 1px solid #e0b4b4; color: #a12622; font-weight: 700; font-size: 14px; line-height: 1.6; text-decoration: none; }
         .head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 12px; }
         .views.scope { margin-left: 0; }
         .counts { font-size: 13px; color: var(--muted); }
