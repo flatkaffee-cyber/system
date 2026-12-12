@@ -21,7 +21,12 @@ type Analytics = {
     total: number; tax: number; orderCount: number;
     byDay: { day: string; sales: number; count: number }[];
     byMonth: { month: string; sales: number; count: number; days: number; perDay: number }[];
-    byWeekday: { weekday: number; name: string; sales: number; count: number; days: number; avgSales: number }[];
+    byWeekday: {
+      weekday: number; name: string; sales: number; count: number; days: number; avgSales: number;
+      /** 昼（6〜18時）・夜（18時〜翌6時）。古い集計には無い */
+      day?: { sales: number; count: number; avgSales: number };
+      night?: { sales: number; count: number; avgSales: number };
+    }[];
     byTender: { tender: string; count: number; amount: number }[];
   };
   products: {
@@ -56,6 +61,9 @@ type Analytics = {
 };
 
 const fmt = (n: number) => `¥${Math.round(n).toLocaleString()}`;
+/** 曜日別の昼と夜の色（色の見分けにくさを検証済みの組み合わせ） */
+const DAY_COLOR = "#e0913a";
+const NIGHT_COLOR = "#3182ce";
 // 開業日。「開業から」ボタンで期間をここからにする
 const OPEN_DAY = "2026-08-01";
 
@@ -391,6 +399,12 @@ export default function Bunseki() {
           {tab === "weekday" && (
             <div className="card">
               <div className="cat-title">曜日別売上（1日あたりの平均）</div>
+              {data.sales.byWeekday.length > 0 && data.sales.byWeekday[0].day && (
+                <div style={{ display: "flex", gap: 14, fontSize: 12, color: "var(--muted)", margin: "-2px 0 8px" }}>
+                  <span><i style={{ display: "inline-block", width: 12, height: 10, borderRadius: 2, background: DAY_COLOR, marginRight: 5, verticalAlign: -1 }} />昼（〜18時）</span>
+                  <span><i style={{ display: "inline-block", width: 12, height: 10, borderRadius: 2, background: NIGHT_COLOR, marginRight: 5, verticalAlign: -1 }} />夜（18時〜）</span>
+                </div>
+              )}
               {data.sales.byWeekday.length === 0 ? (
                 <p style={{ color: "var(--muted)", fontSize: 13 }}>データがありません。</p>
               ) : (
@@ -398,11 +412,26 @@ export default function Bunseki() {
                 [...data.sales.byWeekday].sort((a, b) => ((a.weekday + 6) % 7) - ((b.weekday + 6) % 7)).map((w) => {
                   const max = Math.max(...data.sales.byWeekday.map((x) => x.avgSales), 1);
                   const color = w.weekday === 0 ? "#c0392b" : w.weekday === 6 ? "#2980b9" : "var(--ink)";
+                  const perDay = (n: number) => (w.days ? (n / w.days).toFixed(1) : "0");
                   return (
-                    <div key={w.weekday} style={{ display: "grid", gridTemplateColumns: "34px 1fr 90px 52px", gap: 8, alignItems: "center", padding: "5px 0", fontSize: 13 }}>
+                    <div key={w.weekday} style={{ display: "grid", gridTemplateColumns: "34px 1fr 90px 52px", gap: 8, alignItems: "center", padding: "6px 0", fontSize: 13, borderBottom: "1px dashed var(--line)" }}>
                       <span style={{ fontWeight: 800, color }}>{w.name}</span>
-                      <div style={{ background: "var(--line)", borderRadius: 4, height: 16, overflow: "hidden" }}>
-                        <div style={{ width: `${(w.avgSales / max) * 100}%`, height: "100%", background: "var(--accent)" }} />
+                      <div>
+                        {w.day && w.night ? (
+                          <>
+                            <div style={{ display: "flex", gap: 2, height: 16 }}>
+                              <div title={`昼 ${fmt(w.day.avgSales)}`} style={{ width: `${(w.day.avgSales / max) * 100}%`, background: DAY_COLOR, borderRadius: "3px 0 0 3px" }} />
+                              <div title={`夜 ${fmt(w.night.avgSales)}`} style={{ width: `${(w.night.avgSales / max) * 100}%`, background: NIGHT_COLOR, borderRadius: "0 3px 3px 0" }} />
+                            </div>
+                            <div className="mono" style={{ fontSize: 11.5, color: "var(--muted)", marginTop: 3 }}>
+                              昼 {fmt(w.day.avgSales)}（{perDay(w.day.count)}組）／ 夜 {fmt(w.night.avgSales)}（{perDay(w.night.count)}組）
+                            </div>
+                          </>
+                        ) : (
+                          <div style={{ background: "var(--line)", borderRadius: 4, height: 16, overflow: "hidden" }}>
+                            <div style={{ width: `${(w.avgSales / max) * 100}%`, height: "100%", background: "var(--accent)" }} />
+                          </div>
+                        )}
                       </div>
                       <span className="mono" style={{ textAlign: "right", fontWeight: 700 }}>{fmt(w.avgSales)}</span>
                       <span className="mono" style={{ textAlign: "right", color: "var(--muted)", fontSize: 11.5 }}>{w.days}日</span>
@@ -411,8 +440,8 @@ export default function Bunseki() {
                 })
               )}
               <p className="hint" style={{ marginTop: 10 }}>
-                棒の長さは1日あたりの平均売上です。右端は集計に入った営業日数で、
-                日数が少ない曜日はまだ当てになりません。
+                棒の長さは1日あたりの平均売上で、左が昼（6〜18時）、右が夜（18時〜。深夜の会計も前の日の夜に入れる）。
+                昼・夜とも、その曜日の営業日数で割っています。右端は集計に入った営業日数で、日数が少ない曜日はまだ当てになりません。
               </p>
             </div>
           )}

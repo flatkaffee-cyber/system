@@ -202,7 +202,9 @@ export async function GET(req: NextRequest) {
     // 時間帯別・曜日別（バイトのシフトをどこに入れるかの判断材料）。
     // 「営業した日数」で割って1日平均を出すため、時間帯ごとに日付も集める。
     const byHour: Record<number, { sales: number; count: number; days: Set<string> }> = {};
-    const byWeekday: Record<number, { sales: number; count: number; days: Set<string> }> = {};
+    // 曜日ごとに昼（6〜18時）と夜（18時〜翌6時）も分けて持つ。夜は25時台も営業日の夜に入る
+    type Part = { sales: number; count: number };
+    const byWeekday: Record<number, { sales: number; count: number; days: Set<string>; day: Part; night: Part }> = {};
     const byMonth: Record<string, { sales: number; count: number; days: Set<string> }> = {};
     // 外したイベント分。除外した額が分かるように別で持つ
     const eventSales: Record<string, { sales: number; count: number; reason: string }> = {};
@@ -239,10 +241,16 @@ export async function GET(req: NextRequest) {
       byHour[hour].days.add(day);
 
       const wd = new Date(day + "T00:00:00Z").getUTCDay(); // 0=日
-      byWeekday[wd] = byWeekday[wd] || { sales: 0, count: 0, days: new Set() };
+      byWeekday[wd] = byWeekday[wd] || {
+        sales: 0, count: 0, days: new Set(),
+        day: { sales: 0, count: 0 }, night: { sales: 0, count: 0 },
+      };
       byWeekday[wd].sales += amt;
       byWeekday[wd].count += 1;
       byWeekday[wd].days.add(day);
+      const part = hour >= 6 && hour < 18 ? byWeekday[wd].day : byWeekday[wd].night;
+      part.sales += amt;
+      part.count += 1;
 
       const mon = day.slice(0, 7);
       byMonth[mon] = byMonth[mon] || { sales: 0, count: 0, days: new Set() };
@@ -464,6 +472,9 @@ export async function GET(req: NextRequest) {
             count: v.count,
             days: v.days.size,
             avgSales: Math.round(v.sales / v.days.size),
+            // 昼・夜の1日平均（営業日数で割る。夜に売上のない日も0として数える）
+            day: { sales: v.day.sales, count: v.day.count, avgSales: Math.round(v.day.sales / v.days.size) },
+            night: { sales: v.night.sales, count: v.night.count, avgSales: Math.round(v.night.sales / v.days.size) },
           }))
           .sort((a, b) => a.weekday - b.weekday),
       },
